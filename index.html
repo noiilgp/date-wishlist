@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 데이트 위시리스트</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="데이트 위시">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff6b81">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%95%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#fff7f8;--card:#fff;--tx:#2b2326;--sub:#8a7a7f;--pt:#ff6b81;--pt2:#ffe3e8;--bd:#f2d9de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1618;--card:#2a2124;--tx:#f5eced;--sub:#a8979c;--pt:#ff7d92;--pt2:#432b32;--bd:#3d2e33;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:20px;margin:6px 0 12px}
+.tabs,.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:1;padding:10px 6px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;font-weight:600;white-space:nowrap}
+.tab.on{background:var(--pt);color:#fff;border-color:var(--pt)}
+.chips{margin:10px 0 6px}
+.chip{padding:6px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--sub);font-size:13px;white-space:nowrap}
+.chip.on{background:var(--pt2);color:var(--pt);border-color:var(--pt);font-weight:600}
+.reg{font-size:12px;color:var(--sub);margin:14px 2px 6px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.card.done{opacity:.55}
+.card.done .t{text-decoration:line-through}
+.t{font-weight:600;font-size:15px}
+.m{font-size:13px;color:var(--sub);margin-top:2px}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn,a.btn{font-size:12px;padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);text-decoration:none;font-family:inherit}
+.btn.red{color:#e5384f}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;font-size:14px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--pt);color:#fff;border:0;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5;align-items:flex-end}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-family:inherit}
+.save{width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:var(--pt);color:#fff;font-size:16px;font-weight:600;font-family:inherit}
+.save.sec{background:var(--pt2);color:var(--pt);margin-top:8px}
+.sync{font-size:12px;color:var(--sub);text-align:center;margin-top:18px}
+.err{color:#e5384f}
+.hint{font-size:12px;color:var(--sub);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💕 우리 데이트 위시리스트</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <div class="sync" id="sync"></div>
+  <div class="sync"><button class="btn" id="roomBtn">🔑 방 코드 바꾸기</button></div>
+</div>
+<button class="fab" id="fab" aria-label="추가">+</button>
+
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <b>새 위시 추가</b>
+    <label>하고 싶은 것</label><input id="f-t" placeholder="예: 성수동 팝업 / 규카츠 맛집" maxlength="150">
+    <label>분류</label><select id="f-c"></select>
+    <label>장소 이름 (지도 검색용, 선택)</label><input id="f-p" placeholder="예: 오프닝 카페 / 浅草寺" maxlength="100">
+    <label>지역</label><input id="f-r" placeholder="예: 서울 성수동 / 上海 外滩 / 東京 渋谷" maxlength="100">
+    <label>메모</label><textarea id="f-m" rows="2" maxlength="500"></textarea>
+    <button class="save" id="save">저장</button>
+    <button class="save sec" id="cancel">닫기</button>
+  </div>
+</div>
+
+<div class="sheet" id="roomSheet">
+  <div class="panel">
+    <b>🔑 우리만의 방 코드</b>
+    <div class="hint">둘이 같은 코드를 입력하면 같은 목록이 보여요. 8글자 이상, 둘만 아는 코드로 정해 주세요. 코드를 아는 사람은 누구나 목록을 볼 수 있어요.</div>
+    <label>방 코드</label><input id="r-code" placeholder="예: our-secret-room" autocapitalize="off" autocorrect="off" maxlength="60">
+    <div class="hint err" id="r-err"></div>
+    <button class="save" id="r-ok">들어가기</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCU0Mz02fcgHfwoZ-UYUZUwSHWcTWwJ4Mw",
+  authDomain: "date-wishlist-577b7.firebaseapp.com",
+  projectId: "date-wishlist-577b7",
+  storageBucket: "date-wishlist-577b7.firebasestorage.app",
+  messagingSenderId: "779703319498",
+  appId: "1:779703319498:web:226c7b47ab1bfaacd92d33"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const CO = {kr:"🇰🇷 한국", cn:"🇨🇳 중국", jp:"🇯🇵 일본"};
+const CA = {eat:"🍜 먹기", buy:"🛍 사기", see:"👀 보기", play:"🎡 놀기"};
+const RK = "date-wish-room";
+let cur = "kr", cat = "all", items = [], pend = null, room = "", unsub = null, status = "";
+
+const $ = i => document.getElementById(i);
+const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const q = it => [it.place, it.region].filter(Boolean).join(" ");
+const appleUrl = it => "https://maps.apple.com/?q=" + encodeURIComponent(q(it));
+const googleUrl = it => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q(it));
+const naverUrl = it => "https://map.naver.com/p/search/" + encodeURIComponent(q(it));
+
+function wishes() { return collection(db, "rooms", room, "wishes"); }
+function put(it) {
+  setDoc(doc(db, "rooms", room, "wishes", it.id), it).catch(e => { status = "저장에 실패했어요: " + (e.code || e.message); render(); });
+}
+function del(id) {
+  deleteDoc(doc(db, "rooms", room, "wishes", id)).catch(e => { status = "삭제에 실패했어요: " + (e.code || e.message); render(); });
+}
+
+function connect() {
+  if (unsub) { unsub(); unsub = null; }
+  items = []; status = "연결 중…"; render();
+  unsub = onSnapshot(wishes(), snap => {
+    items = snap.docs.map(d => Object.assign({}, d.data(), { id: d.id }));
+    status = ""; render();
+  }, e => {
+    status = e.code === "permission-denied" ? "접근이 거부됐어요. 방 코드가 8글자 이상인지 확인해 주세요." : "연결 오류: " + (e.code || e.message);
+    render();
+  });
+}
+
+function cleanRoom(v) { return v.trim().toLowerCase().replace(/[\/\s]+/g, "-"); }
+function setRoom(v) {
+  const c = cleanRoom(v);
+  if (c.length < 8) { $("r-err").textContent = "8글자 이상으로 입력해 주세요."; return false; }
+  room = c;
+  try { localStorage.setItem(RK, c); } catch (e) {}
+  $("r-err").textContent = "";
+  $("roomSheet").classList.remove("open");
+  connect();
+  return true;
+}
+
+function renderTabs() {
+  const t = $("tabs"); t.textContent = "";
+  Object.keys(CO).forEach(k => { const b = h("button", "tab" + (k === cur ? " on" : ""), CO[k]); b.onclick = () => { cur = k; render(); }; t.appendChild(b); });
+  const c = $("chips"); c.textContent = "";
+  const all = Object.assign({ all: "전체" }, CA);
+  Object.keys(all).forEach(k => { const b = h("button", "chip" + (k === cat ? " on" : ""), all[k]); b.onclick = () => { cat = k; render(); }; c.appendChild(b); });
+}
+
+function card(it) {
+  const d = h("div", "card" + (it.done ? " done" : ""));
+  d.appendChild(h("div", "t", (CA[it.cat] || "").split(" ")[0] + " " + it.title));
+  const sub = [it.place, it.region].filter(Boolean).join(" · ");
+  if (sub) d.appendChild(h("div", "m", "📍 " + sub));
+  if (it.memo) d.appendChild(h("div", "m", it.memo));
+  const r = h("div", "row");
+  if (q(it)) {
+    const a = h("a", "btn", "🗺 지도"); a.href = appleUrl(it); a.target = "_blank"; a.rel = "noopener"; r.appendChild(a);
+    if (it.country === "kr") { const n = h("a", "btn", "네이버"); n.href = naverUrl(it); n.target = "_blank"; n.rel = "noopener"; r.appendChild(n); }
+    const g = h("a", "btn", "Google"); g.href = googleUrl(it); g.target = "_blank"; g.rel = "noopener"; r.appendChild(g);
+  }
+  const dn = h("button", "btn", it.done ? "↩ 다시 하고 싶어" : "✅ 다녀왔어");
+  dn.onclick = () => put(Object.assign({}, it, { done: !it.done }));
+  r.appendChild(dn);
+  const x = h("button", "btn red", pend === it.id ? "정말 삭제?" : "삭제");
+  x.onclick = () => { if (pend === it.id) { pend = null; del(it.id); } else { pend = it.id; render(); } };
+  r.appendChild(x);
+  d.appendChild(r);
+  return d;
+}
+
+function render() {
+  renderTabs();
+  const L = $("list"); L.textContent = "";
+  const arr = items.filter(i => i.country === cur && (cat === "all" || i.cat === cat));
+  arr.sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(a.region || "").localeCompare(String(b.region || ""), "ko") || (a.ts || 0) - (b.ts || 0));
+  if (!arr.length) L.appendChild(h("div", "empty", "아직 비어 있어요. 오른쪽 아래 + 로 첫 위시를 추가해 보세요 ✨"));
+  let last = null;
+  arr.forEach(it => {
+    const rg = it.region || "지역 미정";
+    if (rg !== last) { L.appendChild(h("div", "reg", "📍 " + rg)); last = rg; }
+    L.appendChild(card(it));
+  });
+  const s = $("sync");
+  s.className = "sync" + (status.indexOf("실패") >= 0 || status.indexOf("오류") >= 0 || status.indexOf("거부") >= 0 ? " err" : "");
+  s.textContent = status || "☁️ 함께 보는 목록 (실시간 동기화)";
+}
+
+// add form
+const fc = $("f-c");
+Object.keys(CA).forEach(k => { const o = h("option", null, CA[k]); o.value = k; fc.appendChild(o); });
+const open = v => $("sheet").classList.toggle("open", v);
+$("fab").onclick = () => { if (cat !== "all") fc.value = cat; open(true); };
+$("cancel").onclick = () => open(false);
+$("sheet").onclick = e => { if (e.target === $("sheet")) open(false); };
+$("save").onclick = () => {
+  const t = $("f-t").value.trim(); if (!t) { $("f-t").focus(); return; }
+  if (!room) { $("roomSheet").classList.add("open"); return; }
+  put({ id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: t, cat: fc.value, place: $("f-p").value.trim(), region: $("f-r").value.trim(), memo: $("f-m").value.trim(), country: cur, done: false, ts: Date.now() });
+  ["f-t", "f-p", "f-r", "f-m"].forEach(i => $(i).value = "");
+  open(false);
+};
+
+// room code
+$("roomBtn").onclick = () => { $("r-code").value = room; $("roomSheet").classList.add("open"); };
+$("r-ok").onclick = () => setRoom($("r-code").value);
+$("r-code").addEventListener("keydown", e => { if (e.key === "Enter") setRoom($("r-code").value); });
+
+// home screen icon (iOS)
+try {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 180; const cx = cv.getContext("2d");
+  cx.fillStyle = "#ff6b81"; cx.fillRect(0, 0, 180, 180); cx.font = "100px serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("💕", 90, 96);
+  const ic = document.createElement("link"); ic.rel = "apple-touch-icon"; ic.href = cv.toDataURL("image/png"); document.head.appendChild(ic);
+} catch (e) {}
+
+render();
+try { room = localStorage.getItem(RK) || ""; } catch (e) {}
+if (room.length >= 8) connect(); else $("roomSheet").classList.add("open");
+</script>
+</body>
+</html>
